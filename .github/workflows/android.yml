@@ -19,16 +19,17 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build debug APK
-        run: gradle assembleRelease --no-daemon
+        run: gradle assembleDebug --no-daemon
       - name: Verify APK signature and alignment
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
-          $ANDROID_HOME/build-tools/35.0.0/zipalign -c -v 4 $APK
-          $ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose --print-certs $APK
+          BT="$(ls -1 "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          "$ANDROID_HOME/build-tools/$BT/zipalign" -c -v 4 "$APK"
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --verbose --print-certs "$APK"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: sanguo-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          name: sanguo-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
